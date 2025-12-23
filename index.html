@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRO MAX ULTIMATE - الإصدار الأسطوري</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --bg: #f8fafc; --card: #ffffff; --text: #1e293b; --accent: #2563eb; }
+        .dark { --bg: #050505; --card: #111111; --text: #f1f5f9; --accent: #3b82f6; }
+        
+        body { font-family: 'Tajawal', sans-serif; background-color: var(--bg); color: var(--text); transition: 0.3s; }
+        .glass { background: var(--card); border: 1px solid rgba(128,128,128,0.1); border-radius: 24px; }
+        .nav-btn.active { background: var(--accent); color: white; box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @media print { .no-print { display: none !important; } .print-area { display: block !important; } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+    <aside class="w-full lg:w-72 glass m-4 no-print flex flex-col h-[95vh] sticky top-4">
+        <div class="p-8 text-center border-b border-gray-100 dark:border-white/5">
+            <h1 class="text-3xl font-black text-blue-500 italic">PRO<span class="dark:text-white">MAX</span></h1>
+            <p class="text-[10px] opacity-40 mt-1 uppercase tracking-widest">Midnight Auto-Sync</p>
+        </div>
+        
+        <nav class="flex-grow p-4 space-y-2 mt-4">
+            <button onclick="switchTab('cashier', this)" class="nav-btn active w-full flex items-center gap-4 p-4 rounded-xl font-bold transition-all">
+                <i class="fas fa-cash-register"></i> <span>نقطة البيع</span>
+            </button>
+            <button onclick="switchTab('inventory', this)" class="nav-btn w-full flex items-center gap-4 p-4 rounded-xl font-bold transition-all opacity-60 hover:opacity-100">
+                <i class="fas fa-warehouse"></i> <span>المخزن والبحث</span>
+            </button>
+            <button onclick="switchTab('orders', this)" class="nav-btn w-full flex items-center gap-4 p-4 rounded-xl font-bold transition-all opacity-60 hover:opacity-100">
+                <i class="fas fa-clipboard-list text-yellow-500"></i> <span>ORDER LIST</span>
+            </button>
+            <button onclick="switchTab('suppliers', this)" class="nav-btn w-full flex items-center gap-4 p-4 rounded-xl font-bold transition-all opacity-60 hover:opacity-100">
+                <i class="fas fa-truck-fast"></i> <span>الموردين</span>
+            </button>
+            <button onclick="switchTab('archive', this)" class="nav-btn w-full flex items-center gap-4 p-4 rounded-xl font-bold transition-all opacity-60 hover:opacity-100">
+                <i class="fas fa-history"></i> <span>السجل اليومي</span>
+            </button>
+        </nav>
+
+        <div class="p-6 border-t dark:border-white/5 flex flex-col gap-4">
+            <button onclick="handleThemeToggle()" class="w-full p-3 glass flex items-center justify-center gap-2 font-bold hover:bg-blue-500 hover:text-white transition">
+                <i class="fas fa-moon"></i> <span>تبديل المظهر</span>
+            </button>
+            <div id="clock" class="text-center font-black text-blue-500 text-xl font-mono">00:00:00</div>
+        </div>
+    </aside>
+
+    <main class="flex-grow p-4 lg:p-8">
+        
+        <section id="cashier" class="tab-content active">
+            <div class="grid grid-cols-1 xl:grid-cols-4 gap-8">
+                <div class="xl:col-span-3 space-y-6">
+                    <div class="glass p-6 relative">
+                        <input type="text" id="cSearch" oninput="searchCash(this.value)" placeholder="ابحث باسم المنتج للبيع الفوري..." 
+                            class="w-full p-5 rounded-2xl bg-gray-50 dark:bg-white/5 border-0 focus:ring-2 focus:ring-blue-500 text-xl font-bold outline-none">
+                        <div id="cResults" class="absolute left-6 right-6 mt-2 glass z-50 hidden max-h-60 overflow-y-auto shadow-2xl"></div>
+                    </div>
+                    <div class="glass overflow-hidden shadow-xl min-h-[400px]">
+                        <table class="w-full text-right">
+                            <thead class="bg-blue-600 text-white">
+                                <tr><th class="p-5">المنتج</th><th class="p-5">السعر</th><th class="p-5">الكمية</th><th class="p-5">المجموع</th><th class="p-5"></th></tr>
+                            </thead>
+                            <tbody id="cartItems"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="xl:col-span-1">
+                    <div class="glass p-8 sticky top-8 border-t-8 border-blue-600 text-center shadow-2xl flex flex-col justify-between h-[450px]">
+                        <div>
+                            <p class="text-sm opacity-50 mb-2 uppercase font-bold tracking-widest">Total Price</p>
+                            <h2 class="text-6xl font-black text-blue-600" id="totalPrice">0.00</h2>
+                        </div>
+                        <button onclick="confirmSale()" class="w-full bg-green-600 hover:bg-green-700 py-6 rounded-2xl font-black text-2xl text-white shadow-xl transition active:scale-95">تأكيد البيع وإرسال للسجل</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="inventory" class="tab-content">
+            <div class="flex flex-col lg:flex-row gap-6 mb-8 items-center">
+                <div class="flex-grow glass p-4 w-full relative">
+                    <i class="fas fa-search absolute right-8 top-8 text-blue-500"></i>
+                    <input type="text" oninput="renderInv(this.value)" placeholder="ابحث في المخزن..." class="w-full p-4 pr-14 bg-transparent outline-none text-xl font-bold">
+                </div>
+                <button onclick="openModal('pModal')" class="bg-blue-600 px-10 py-5 rounded-2xl font-black text-white shadow-xl">+ إضافة صنف</button>
+            </div>
+            <div class="glass overflow-hidden">
+                <table class="w-full text-right">
+                    <thead class="bg-gray-50 dark:bg-white/5 text-blue-500 font-black">
+                        <tr><th class="p-5">الصنف</th><th class="p-5">المخزون</th><th class="p-5">حد النقص</th><th class="p-5">سعر التكلفة</th><th class="p-5">سعر البيع</th><th class="p-5">حذف</th></tr>
+                    </thead>
+                    <tbody id="invTable" class="divide-y dark:divide-white/5"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="orders" class="tab-content">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="glass p-8">
+                    <h2 class="text-2xl font-black mb-6 text-red-500">⚠️ أصناف وصلت حد النقص</h2>
+                    <div id="lowStockList" class="space-y-3"></div>
+                </div>
+                <div id="printSheet" class="bg-white p-12 text-black rounded shadow-2xl min-h-[600px] flex flex-col">
+                    <div class="flex justify-between border-b-4 border-black pb-4 mb-8 text-3xl font-black italic">
+                        <span>ORDER LIST</span>
+                        <button onclick="window.print()" class="no-print bg-black text-white px-6 py-2 rounded-full text-sm">طباعة</button>
+                    </div>
+                    <div id="finalOrderItems" class="flex-grow space-y-4 font-bold text-xl"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="archive" class="tab-content">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-black italic">Daily Archive</h2>
+                <button onclick="if(confirm('هل تريد ترحيل البيانات يدوياً الآن؟')){dailySync()}" class="bg-orange-500 px-6 py-2 rounded-xl text-white font-bold">ترحيل يدوي</button>
+            </div>
+            <div id="archiveGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+        </section>
+
+        <section id="suppliers" class="tab-content max-w-xl mx-auto">
+            <div class="glass p-8">
+                <h3 class="text-xl font-black mb-6 border-b pb-4">إضافة مورد</h3>
+                <div class="space-y-4 mb-8">
+                    <input type="text" id="supName" placeholder="اسم المورد" class="w-full p-4 rounded-xl glass outline-none font-bold">
+                    <input type="text" id="supPhone" placeholder="رقم الهاتف" class="w-full p-4 rounded-xl glass outline-none font-bold">
+                    <button onclick="addSupplier()" class="w-full bg-blue-600 py-4 rounded-xl text-white font-black">حفظ المورد</button>
+                </div>
+                <div id="supList" class="space-y-2"></div>
+            </div>
+        </section>
+    </main>
+
+    <div id="pModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-6 z-[100]">
+        <div class="glass p-10 w-full max-w-lg">
+            <h3 class="text-2xl font-black mb-6">إضافة منتج جديد</h3>
+            <div class="space-y-4">
+                <input type="text" id="pName" placeholder="اسم المنتج" class="w-full p-4 rounded-xl glass outline-none font-bold">
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="number" id="pQty" placeholder="الكمية الحالية" class="p-4 rounded-xl glass outline-none text-center font-black">
+                    <input type="number" id="pAlert" placeholder="حد النقص" class="p-4 rounded-xl glass outline-none text-center font-black border border-red-500/30">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="number" id="pCost" placeholder="سعر الشراء" class="p-4 rounded-xl glass outline-none text-center font-black text-red-500">
+                    <input type="number" id="pSale" placeholder="سعر البيع" class="p-4 rounded-xl glass outline-none text-center font-black text-green-600">
+                </div>
+                <div class="flex gap-4 pt-6">
+                    <button onclick="closeModal('pModal')" class="flex-grow font-bold opacity-50">إلغاء</button>
+                    <button onclick="saveProduct()" class="flex-grow bg-blue-600 py-4 rounded-xl text-white font-black">حفظ المنتج</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let db = {
+            inv: JSON.parse(localStorage.getItem('p_max_inv')) || [],
+            sup: JSON.parse(localStorage.getItem('p_max_sup')) || [],
+            arc: JSON.parse(localStorage.getItem('p_max_arc')) || [],
+            orderItems: []
+        };
+        let cart = [];
+
+        function switchTab(id, btn) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            btn.classList.add('active');
+            render();
+        }
+
+        function handleThemeToggle() { document.body.classList.toggle('dark'); }
+
+        // --- الكاشير ---
+        function searchCash(val) {
+            const res = document.getElementById('cResults');
+            if(!val) return res.classList.add('hidden');
+            const matches = db.inv.filter(p => p.name.includes(val));
+            res.classList.remove('hidden');
+            res.innerHTML = matches.map(p => `
+                <div onclick="toCart(${p.id})" class="p-4 hover:bg-blue-600 hover:text-white transition cursor-pointer flex justify-between border-b dark:border-white/5">
+                    <span class="font-bold">${p.name}</span>
+                    <span class="font-black text-blue-500">${p.sale}</span>
+                </div>
+            `).join('');
+        }
+
+        function toCart(id) {
+            const p = db.inv.find(x => x.id === id);
+            if(p.qty <= 0) return alert("الكمية نافذة!");
+            const inCart = cart.find(c => c.id === id);
+            if(inCart) { if(inCart.cQty < p.qty) inCart.cQty++; }
+            else cart.push({...p, cQty: 1});
+            document.getElementById('cResults').classList.add('hidden');
+            document.getElementById('cSearch').value = '';
+            renderCart();
+        }
+
+        function renderCart() {
+            const body = document.getElementById('cartItems');
+            body.innerHTML = cart.map((item, i) => `
+                <tr class="border-b dark:border-white/5">
+                    <td class="p-5 font-bold">${item.name}</td>
+                    <td class="p-5">${item.sale}</td>
+                    <td class="p-5 font-black text-blue-500">x ${item.cQty}</td>
+                    <td class="p-5 font-black">${(item.sale * item.cQty).toFixed(2)}</td>
+                    <td class="p-5"><button onclick="cart.splice(${i},1);renderCart()" class="text-red-500"><i class="fas fa-trash-alt"></i></button></td>
+                </tr>
+            `).join('');
+            document.getElementById('totalPrice').innerText = cart.reduce((s, c) => s + (c.sale * c.cQty), 0).toFixed(2);
+        }
+
+        // --- تأكيد البيع وإرسال للسجل ---
+        function confirmSale() {
+            if(cart.length === 0) return;
+            cart.forEach(c => { const p = db.inv.find(i => i.id === c.id); p.qty -= c.cQty; });
+            db.arc.unshift({
+                id: Date.now(),
+                date: new Date().toLocaleString('ar-EG'),
+                total: document.getElementById('totalPrice').innerText,
+                items: cart.map(c => `${c.name} (x${c.cQty})`)
+            });
+            cart = [];
+            renderCart();
+            sync();
+            alert("تم تأكيد البيع وإرساله للسجل.");
+        }
+
+        // --- الساعة وتصفير الـ 12 ليلاً ---
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString('en-GB');
+            
+            // ميزة الساعة 12:00:00 تصفير السجل/ترحيل
+            if(now.getHours() === 0 && now.getMinutes() === 0 && now.getSeconds() === 0) {
+                dailySync();
+            }
+        }, 1000);
+
+        function dailySync() {
+            // هنا يمكنك إضافة منطق إضافي مثل طباعة تقرير نهاية اليوم
+            alert("الساعة الآن 12:00 - تم تحديث سجل اليوم بنجاح!");
+            sync();
+        }
+
+        // --- المخزن ---
+        function renderInv(f = "") {
+            const body = document.getElementById('invTable');
+            const items = db.inv.filter(p => p.name.includes(f));
+            body.innerHTML = items.map(p => `
+                <tr class="hover:bg-gray-50 dark:hover:bg-white/5 transition">
+                    <td class="p-5 font-black text-lg">${p.name}</td>
+                    <td class="p-5 font-bold"><span class="px-3 py-1 rounded ${p.qty <= p.alertLevel ? 'bg-red-500 text-white' : 'bg-blue-100 text-blue-600'}">${p.qty}</span></td>
+                    <td class="p-5 font-bold text-red-400">${p.alertLevel}</td>
+                    <td class="p-5 opacity-40">${p.cost}</td>
+                    <td class="p-5 font-black text-green-600">${p.sale}</td>
+                    <td class="p-5"><button onclick="delP(${p.id})" class="text-red-300 hover:text-red-600"><i class="fas fa-trash"></i></button></td>
+                </tr>
+            `).join('');
+        }
+
+        // --- النواقص ---
+        function toggleOrder(name) {
+            if(db.orderItems.includes(name)) db.orderItems = db.orderItems.filter(n => n !== name);
+            else db.orderItems.push(name);
+            render();
+        }
+
+        function renderOrders() {
+            const low = db.inv.filter(p => p.qty <= p.alertLevel);
+            document.getElementById('lowStockList').innerHTML = low.map(p => `
+                <div onclick="toggleOrder('${p.name}')" class="p-5 glass cursor-pointer flex justify-between items-center transition-all ${db.orderItems.includes(p.name)?'border-green-500 bg-green-500/10 scale-95':'border-red-500'}">
+                    <span class="font-black text-xl">${p.name}</span>
+                    <span class="text-red-500 font-bold">باقي: ${p.qty} / حد النقص: ${p.alertLevel}</span>
+                </div>
+            `).join('');
+            document.getElementById('finalOrderItems').innerHTML = db.orderItems.map(n => `
+                <div class="border-b-2 border-black border-dotted pb-2">${n} ...................................</div>
+            `).join('');
+        }
+
+        // --- الحفظ والمزامنة ---
+        function saveProduct() {
+            const p = {
+                id: Date.now(),
+                name: document.getElementById('pName').value,
+                qty: parseFloat(document.getElementById('pQty').value) || 0,
+                alertLevel: parseFloat(document.getElementById('pAlert').value) || 3,
+                cost: parseFloat(document.getElementById('pCost').value) || 0,
+                sale: parseFloat(document.getElementById('pSale').value) || 0
+            };
+            if(!p.name) return;
+            db.inv.push(p);
+            sync();
+            closeModal('pModal');
+        }
+
+        function sync() {
+            localStorage.setItem('p_max_inv', JSON.stringify(db.inv));
+            localStorage.setItem('p_max_sup', JSON.stringify(db.sup));
+            localStorage.setItem('p_max_arc', JSON.stringify(db.arc));
+            render();
+        }
+
+        function render() {
+            renderInv();
+            renderOrders();
+            document.getElementById('archiveGrid').innerHTML = db.arc.map(a => `
+                <div class="glass p-6 border-b-4 border-blue-600">
+                    <div class="flex justify-between mb-4"><span class="text-[10px] opacity-40">${a.date}</span><span class="text-2xl font-black text-green-500">${a.total}</span></div>
+                    <div class="text-xs opacity-60">${a.items.join(' , ')}</div>
+                </div>
+            `).join('');
+            document.getElementById('supList').innerHTML = db.sup.map(s => `
+                <div class="flex justify-between p-4 glass font-bold">
+                    <span>${s.name} (${s.phone})</span>
+                    <button onclick="db.sup=db.sup.filter(x=>x.id!=${s.id});sync()" class="text-red-500"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function addSupplier() {
+            const n = document.getElementById('supName').value;
+            const h = document.getElementById('supPhone').value;
+            if(!n) return;
+            db.sup.push({ id: Date.now(), name: n, phone: h });
+            document.getElementById('supName').value = ''; document.getElementById('supPhone').value = '';
+            sync();
+        }
+
+        function delP(id) { if(confirm('حذف نهائي؟')) { db.inv = db.inv.filter(x => x.id !== id); sync(); } }
+        function openModal(id) { document.getElementById(id).classList.replace('hidden', 'flex'); }
+        function closeModal(id) { document.getElementById(id).classList.replace('flex', 'hidden'); }
+
+        render();
+    </script>
+</body>
+</html>
